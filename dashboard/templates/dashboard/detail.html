@@ -1,0 +1,29 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ email.subject }}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>{{ email.subject }}</h2>
+  <p class="meta">To: {{ email.recipient }} &middot; {{ email.sent_at|date:"M d, Y H:i" }}</p>
+  <hr style="margin:.75rem 0;border:none;border-top:1px solid #eee">
+  <p style="white-space:pre-wrap">{{ email.body }}</p>
+</div>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+  <h2>Replies ({{ replies|length }})</h2>
+  <a href="{% url 'dashboard:log_reply' email.pk %}" class="btn btn-primary btn-sm">+ Log Reply</a>
+</div>
+
+{% if replies %}
+  {% for r in replies %}
+  <div class="card">
+    <strong>{{ r.replier_name|default:r.replier_email }}</strong>
+    <span class="meta">&lt;{{ r.replier_email }}&gt; &middot; {{ r.received_at|date:"M d, Y H:i" }}</span>
+    {% if r.subject %}<p style="margin-top:.4rem;font-weight:600">{{ r.subject }}</p>{% endif %}
+    <p style="white-space:pre-wrap;margin-top:.4rem">{{ r.body }}</p>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="card empty">No replies yet.</div>
+{% endif %}
+{% endblock %}

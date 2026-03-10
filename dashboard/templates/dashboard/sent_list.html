@@ -1,0 +1,38 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Sent Emails{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+  <h1>Sent Emails</h1>
+  <a href="{% url 'dashboard:compose' %}" class="btn btn-primary btn-sm">+ Compose</a>
+</div>
+
+<div class="card">
+  {% if emails %}
+  <table>
+    <thead>
+      <tr><th>Recipient</th><th>Subject</th><th>Sent</th><th>Replies</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for e in emails %}
+      <tr>
+        <td>{{ e.recipient }}</td>
+        <td><a href="{% url 'dashboard:detail' e.pk %}" class="link">{{ e.subject }}</a></td>
+        <td class="meta">{{ e.sent_at|date:"M d, Y H:i" }}</td>
+        <td>
+          {% if e.num_replies > 0 %}
+            <span class="badge badge-yes">{{ e.num_replies }} ✓</span>
+          {% else %}
+            <span class="badge badge-no">0</span>
+          {% endif %}
+        </td>
+        <td><a href="{% url 'dashboard:log_reply' e.pk %}" class="btn btn-primary btn-sm">Log Reply</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty">No emails sent yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

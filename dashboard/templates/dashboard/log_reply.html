@@ -1,0 +1,21 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Log Reply{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Log Reply for: {{ email.subject }}</h2>
+  <p class="meta">Original sent to {{ email.recipient }} on {{ email.sent_at|date:"M d, Y H:i" }}</p>
+  <hr style="margin:.75rem 0;border:none;border-top:1px solid #eee">
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.errors %}
+        <p style="color:#c5221f;font-size:.85rem">{{ field.errors.0 }}</p>
+      {% endif %}
+    {% endfor %}
+    <button type="submit" class="btn btn-primary" style="margin-top:.5rem">Save Reply</button>
+  </form>
+</div>
+{% endblock %}

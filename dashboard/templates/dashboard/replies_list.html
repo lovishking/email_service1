@@ -1,0 +1,28 @@
+{% extends "dashboard/base.html" %}
+{% block title %}All Replies{% endblock %}
+
+{% block content %}
+<h1>All Replies</h1>
+
+<div class="card">
+  {% if replies %}
+  <table>
+    <thead>
+      <tr><th>From</th><th>Original Email</th><th>Subject</th><th>Received</th></tr>
+    </thead>
+    <tbody>
+      {% for r in replies %}
+      <tr>
+        <td>{{ r.replier_name|default:r.replier_email }}<br><span class="meta">{{ r.replier_email }}</span></td>
+        <td><a href="{% url 'dashboard:detail' r.original_email.pk %}" class="link">{{ r.original_email.subject }}</a></td>
+        <td>{{ r.subject|default:"—" }}</td>
+        <td class="meta">{{ r.received_at|date:"M d, Y H:i" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty">No replies received yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
