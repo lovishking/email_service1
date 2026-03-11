@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import SentEmail, EmailReply
+from .models import SentEmail, EmailReply, SMTPConfig
 
 
 class EmailReplyInline(admin.TabularInline):
@@ -21,3 +21,9 @@ class EmailReplyAdmin(admin.ModelAdmin):
     list_display = ("replier_email", "replier_name", "original_email", "received_at")
     list_filter = ("received_at",)
     search_fields = ("replier_email", "replier_name")
+
+
+@admin.register(SMTPConfig)
+class SMTPConfigAdmin(admin.ModelAdmin):
+    list_display = ("user", "smtp_host", "smtp_port", "from_email", "updated_at")
+    readonly_fields = ("created_at", "updated_at")

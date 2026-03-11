@@ -1,0 +1,56 @@
+{% extends "dashboard/base.html" %}
+{% block title %}SMTP Settings{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>SMTP Settings</h2>
+  <p class="meta" style="margin-bottom:1rem">
+    Configure your email server to send real emails. For Gmail, use an
+    <a href="https://myaccount.google.com/apppasswords" target="_blank" class="link">App Password</a>.
+  </p>
+
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}
+        <p class="meta" style="margin-top:-0.5rem;margin-bottom:.75rem">{{ field.help_text }}</p>
+      {% endif %}
+      {% if field.errors %}
+        <p style="color:#c5221f;font-size:.85rem">{{ field.errors.0 }}</p>
+      {% endif %}
+    {% endfor %}
+    <div style="display:flex;gap:.5rem;margin-top:.5rem">
+      <button type="submit" class="btn btn-primary">Save Settings</button>
+    </div>
+  </form>
+</div>
+
+{% if smtp_cfg %}
+<div class="card" style="margin-top:1rem">
+  <h2>Test Connection</h2>
+  <p class="meta" style="margin-bottom:.75rem">Send a test email to <strong>{{ smtp_cfg.from_email }}</strong> to verify your settings.</p>
+  <form method="post" action="{% url 'dashboard:test_smtp' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-primary">Send Test Email</button>
+  </form>
+</div>
+
+<div class="card" style="margin-top:1rem">
+  <h2>Current Configuration</h2>
+  <table>
+    <tr><th>Host</th><td>{{ smtp_cfg.smtp_host }}</td></tr>
+    <tr><th>Port</th><td>{{ smtp_cfg.smtp_port }}</td></tr>
+    <tr><th>Encryption</th><td>{{ smtp_cfg.get_encryption_display }}</td></tr>
+    <tr><th>Username</th><td>{{ smtp_cfg.username }}</td></tr>
+    <tr><th>From Email</th><td>{{ smtp_cfg.from_email }}</td></tr>
+    <tr><th>IMAP Host</th><td>{{ smtp_cfg.imap_host|default:"Not configured" }}</td></tr>
+    <tr><th>IMAP Port</th><td>{{ smtp_cfg.imap_port }}</td></tr>
+    <tr><th>IMAP SSL</th><td>{{ smtp_cfg.imap_use_ssl|yesno:"Yes,No" }}</td></tr>
+    <tr><th>Last Reply Check</th><td>{{ smtp_cfg.last_checked_at|date:"M d, Y H:i"|default:"Never" }}</td></tr>
+    <tr><th>Last Updated</th><td>{{ smtp_cfg.updated_at|date:"M d, Y H:i" }}</td></tr>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

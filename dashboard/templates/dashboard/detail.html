@@ -17,8 +17,17 @@
 {% if replies %}
   {% for r in replies %}
   <div class="card">
-    <strong>{{ r.replier_name|default:r.replier_email }}</strong>
-    <span class="meta">&lt;{{ r.replier_email }}&gt; &middot; {{ r.received_at|date:"M d, Y H:i" }}</span>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <strong>{{ r.replier_name|default:r.replier_email }}</strong>
+        <span class="meta">&lt;{{ r.replier_email }}&gt; &middot; {{ r.received_at|date:"M d, Y H:i" }}</span>
+      </div>
+      {% if r.source == "imap" %}
+        <span class="badge badge-yes">Auto-detected</span>
+      {% else %}
+        <span class="badge" style="background:#e8f0fe;color:#1a73e8">Manual</span>
+      {% endif %}
+    </div>
     {% if r.subject %}<p style="margin-top:.4rem;font-weight:600">{{ r.subject }}</p>{% endif %}
     <p style="white-space:pre-wrap;margin-top:.4rem">{{ r.body }}</p>
   </div>

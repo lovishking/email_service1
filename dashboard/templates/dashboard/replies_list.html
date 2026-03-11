@@ -2,13 +2,19 @@
 {% block title %}All Replies{% endblock %}
 
 {% block content %}
-<h1>All Replies</h1>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+  <h1>All Replies</h1>
+  <form method="post" action="{% url 'dashboard:check_replies' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-primary">🔄 Check for New Replies</button>
+  </form>
+</div>
 
 <div class="card">
   {% if replies %}
   <table>
     <thead>
-      <tr><th>From</th><th>Original Email</th><th>Subject</th><th>Received</th></tr>
+      <tr><th>From</th><th>Original Email</th><th>Subject</th><th>Source</th><th>Received</th></tr>
     </thead>
     <tbody>
       {% for r in replies %}
@@ -16,13 +22,20 @@
         <td>{{ r.replier_name|default:r.replier_email }}<br><span class="meta">{{ r.replier_email }}</span></td>
         <td><a href="{% url 'dashboard:detail' r.original_email.pk %}" class="link">{{ r.original_email.subject }}</a></td>
         <td>{{ r.subject|default:"—" }}</td>
+        <td>
+          {% if r.source == "imap" %}
+            <span class="badge badge-yes">Auto</span>
+          {% else %}
+            <span class="badge" style="background:#e8f0fe;color:#1a73e8">Manual</span>
+          {% endif %}
+        </td>
         <td class="meta">{{ r.received_at|date:"M d, Y H:i" }}</td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
   {% else %}
-    <p class="empty">No replies received yet.</p>
+    <p class="empty">No replies received yet. Click "Check for New Replies" to scan your inbox.</p>
   {% endif %}
 </div>
 {% endblock %}

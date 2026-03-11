@@ -4,10 +4,20 @@
 {% block content %}
 <h1>Dashboard</h1>
 
+{% if not has_smtp %}
+<div class="msg msg-error" style="margin-bottom:1rem">
+  ⚠️ SMTP not configured. <a href="{% url 'dashboard:smtp_settings' %}" class="link">Set up your SMTP settings</a> to send real emails.
+</div>
+{% endif %}
+
 <div class="stats">
   <div class="stat">
     <div class="num">{{ total_sent }}</div>
     <div class="label">Emails Sent</div>
+  </div>
+  <div class="stat">
+    <div class="num">{{ total_failed }}</div>
+    <div class="label">Failed</div>
   </div>
   <div class="stat">
     <div class="num">{{ total_replies }}</div>
@@ -37,7 +47,9 @@
         <td><a href="{% url 'dashboard:detail' e.pk %}" class="link">{{ e.subject }}</a></td>
         <td class="meta">{{ e.sent_at|date:"M d, Y H:i" }}</td>
         <td>
-          {% if e.num_replies > 0 %}
+          {% if e.status == "failed" %}
+            <span class="badge badge-no">Failed</span>
+          {% elif e.num_replies > 0 %}
             <span class="badge badge-yes">{{ e.num_replies }} ✓</span>
           {% else %}
             <span class="badge badge-no">0</span>
